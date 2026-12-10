@@ -39,6 +39,43 @@
 			font-size: 12px;			/* Same size as captions */
 			margin-top: 10px;
 		}
+
+		/* Previous / Next links, only shown for the CRASH magazine covers */
+		#coverNav {
+			display: none;				/* Switched on by the script below */
+			font-family: Verdana, Arial, sans-serif;
+			font-size: 12px;
+			color: #bbb;
+		}
+		#coverNav a, #coverNav span {
+			padding-top: 10px;			/* Gap between the picture and the links */
+		}
+		#prevCover { justify-self: start; padding-right: 12px; }	/* Left edge of the picture */
+		#nextCover { justify-self: end; padding-left: 12px; }		/* Right edge of the picture */
+		#coverNav a {
+			color: #bbb;
+			font-weight: bold;
+			text-decoration: none;
+		}
+		#coverNav a:hover {
+			color: #fff;				/* Same hover as the rest of the site */
+			text-decoration: underline;
+			text-shadow: 0 0 5px rgba(255, 255, 255, 0.7);
+		}
+		body.has-nav #coverNav {
+			display: grid;							/* Previous | Issue number | Next */
+			grid-template-columns: 1fr auto 1fr;	/* Keeps the issue number in the middle */
+		}
+		body.has-nav #viewerImage { max-height: calc(100% - 70px); }	/* Extra room for the links */
+		@media (max-width: 900px) {
+			/* Keeps the links clear of the floating Reviews button on phones */
+			body.has-nav { padding-bottom: 60px; box-sizing: border-box; }
+		}
+		@media (max-width: 500px) {
+			/* The picture fills a phone screen, so inset the links a little */
+			#prevCover { margin-left: 10px; }
+			#nextCover { margin-right: 10px; }
+		}
     </style>
 
     <script type="text/javascript">
@@ -54,9 +91,62 @@
             } catch (e) {}
 
             var img = document.getElementById("viewerImage");
+            img.onload = fitCoverNav;
             img.src = imgPath;
+
+            showCoverNav(imgPath);
         }
     }
+
+    /* ---- CRASH covers: Previous / Next ---- */
+    var LAST_COVER = 98;		/* Change this if more covers are ever added */
+    var coverNumber = 0;		/* 0 = the picture showing is not a cover */
+
+    function coverLink(n) {
+        return "#zxsa_files/images-main/crash" + (n < 10 ? "0" : "") + n + ".jpg";
+    }
+
+    function showCoverNav(imgPath) {
+        /* Only crash01.jpg to crash98.jpg count; every other picture on the
+           site is shown exactly as before */
+        var match = /^zxsa_files\/images-main\/crash(\d\d)\.jpg$/.exec(imgPath);
+        coverNumber = match ? parseInt(match[1], 10) : 0;
+        if (coverNumber < 1 || coverNumber > LAST_COVER) coverNumber = 0;
+
+        document.body.className = coverNumber ? "has-nav" : "";
+        if (!coverNumber) return;
+
+        var prev = document.getElementById("prevCover");
+        var next = document.getElementById("nextCover");
+        document.getElementById("coverName").innerHTML = "Issue " + coverNumber;
+        document.getElementById("viewerImage").alt = "CRASH issue " + coverNumber + " cover";
+
+        /* "hidden" keeps the space, so nothing jumps at the first or last issue */
+        prev.style.visibility = coverNumber > 1 ? "visible" : "hidden";
+        next.style.visibility = coverNumber < LAST_COVER ? "visible" : "hidden";
+        prev.href = coverLink(coverNumber - 1);
+        next.href = coverLink(coverNumber + 1);
+    }
+
+    /* Move one cover back (-1) or on (+1). replace() swaps the picture without
+       adding to the browser history, so clicking the image or hitting ESC
+       still goes straight back to the gallery */
+    function stepCover(step) {
+        var n = coverNumber + step;
+        if (!coverNumber || n < 1 || n > LAST_COVER) return false;
+        window.location.replace(coverLink(n));
+        return false;
+    }
+
+    /* Makes the row of links exactly as wide as the picture, so Previous and
+       Next sit under its left and right edges */
+    function fitCoverNav() {
+        var width = document.getElementById("viewerImage").offsetWidth;
+        document.getElementById("coverNav").style.width = width + "px";
+    }
+
+    window.onresize = fitCoverNav;
+    window.onhashchange = loadImage;
 
     function keyHandler(e) {
         e = e || window.event;
@@ -66,6 +156,10 @@
         if (key == 27) {
             history.back();
         }
+
+        // Left and right arrow keys step through the CRASH covers
+        if (key == 37) { stepCover(-1); }
+        if (key == 39) { stepCover(1); }
     }
 
     window.onload = function() {
@@ -82,6 +176,11 @@
 
 <body>
     <img id="viewerImage" onclick="history.back();">
+    <div id="coverNav">
+        <a id="prevCover" href="#" onclick="return stepCover(-1);">&laquo; Previous</a>
+        <span id="coverName"></span>
+        <a id="nextCover" href="#" onclick="return stepCover(1);">Next &raquo;</a>
+    </div>
     <div class="return-hint">Click image or hit ESC to return</div>
 </body>
 </html>

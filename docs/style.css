@@ -308,6 +308,30 @@ a.game {
 	margin-bottom: 12px;					/* Space below caption */
 }
 /* ======================================================================
+   COVER GALLERY
+   The grid of magazine cover thumbnails (crash-covers.html). It fits as
+   many columns as there is room for, on desktop and mobile alike.
+   ====================================================================== */
+.cover-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));	/* Smallest width of a cover */
+    gap: 16px 12px;						/* Space between rows, then between columns */
+}
+.cover-grid a {
+    font-size: 12px;					/* Issue number text size */
+    line-height: 18px;
+    text-align: center;
+}
+.cover-grid img {
+    display: block;
+    width: 100%;						/* Fills its column */
+    height: auto;
+    aspect-ratio: 220 / 320;			/* Same space for every cover, so the rows line up */
+    object-fit: contain;				/* Shows the whole cover, never cropped */
+    object-position: bottom;			/* Sits just above its issue number */
+    margin-bottom: 4px;					/* Gap above the issue number */
+}
+/* ======================================================================
    LIST STYLES
    ====================================================================== */
 .section ul {
