@@ -331,6 +331,43 @@ a.game {
     object-position: bottom;			/* Sits just above its issue number */
     margin-bottom: 4px;					/* Gap above the issue number */
 }
+/* ----- "Dumped on a desk" version -----
+   Add desk after cover-grid, as in class="cover-grid desk". The covers stay
+   in order, but each is tilted and nudged a little. The "random" look comes
+   from two repeating patterns of different lengths (7 and 5), so it takes a
+   long time to repeat and looks the same on every visit. */
+.cover-grid.desk {
+    gap: 22px 18px;						/* A bit more room for the tilted corners */
+    align-items: end;					/* Issue numbers line up along each row */
+}
+.desk img {
+    aspect-ratio: auto;					/* Box matches the cover, so the shadow hugs it */
+    transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--tilt, 0deg));
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15), 3px 6px 12px rgba(0, 0, 0, 0.9);
+    transition: transform 0.15s ease;
+    margin-bottom: 10px;				/* Keeps tilted corners off the issue number */
+}
+/* Point at a cover (or Tab to it) and it straightens up and lifts */
+.desk a:hover img,
+.desk a:focus-visible img {
+    position: relative;
+    z-index: 1;							/* Sits on top of its neighbours */
+    transform: scale(1.12);				/* How much the cover grows */
+}
+/* How far each cover is tilted */
+.desk a:nth-child(7n+1) { --tilt: -4deg; }
+.desk a:nth-child(7n+2) { --tilt: 2.5deg; }
+.desk a:nth-child(7n+3) { --tilt: -1deg; }
+.desk a:nth-child(7n+4) { --tilt: 5deg; }
+.desk a:nth-child(7n+5) { --tilt: -5deg; }
+.desk a:nth-child(7n+6) { --tilt: 1deg; }
+.desk a:nth-child(7n)   { --tilt: 3.5deg; }
+/* How far each cover is nudged sideways (dx) and up or down (dy) */
+.desk a:nth-child(5n+1) { --dx: -3px; --dy: 2px; }
+.desk a:nth-child(5n+2) { --dx: 2px;  --dy: -5px; }
+.desk a:nth-child(5n+3) { --dx: 4px;  --dy: 3px; }
+.desk a:nth-child(5n+4) { --dx: -2px; --dy: -2px; }
+.desk a:nth-child(5n)   { --dx: 1px;  --dy: 4px; }
 /* ======================================================================
    LIST STYLES
    ====================================================================== */
