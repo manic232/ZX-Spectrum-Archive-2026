@@ -246,8 +246,11 @@ a.game {
    floated smash.png. Without this, a short intro lets smash.png hang down
    into the Lower Review Section and push its first screenshot sideways.
    The gap below then always starts from the bottom of smash.png (or the
-   text, whichever is lower). */
-.section2.intro {
+   text, whichever is lower).
+   Limited to game pages (the ones with the animated GIF top left) - on other
+   pages, such as info-128.html, an image at the end of the intro is meant to
+   hang down beside the next paragraph. */
+.page:has(> .game-header-left) .section2.intro {
     display: flow-root;					/* Contains the floated image */
 }
 /* Game pages: a little extra room after the bold Top Review Section */
