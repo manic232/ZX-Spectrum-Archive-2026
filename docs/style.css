@@ -369,6 +369,34 @@ a.game {
 .desk a:nth-child(5n+4) { --dx: -2px; --dy: -2px; }
 .desk a:nth-child(5n)   { --dx: 1px;  --dy: 4px; }
 /* ======================================================================
+   MY MEMORIES BOX (game pages)
+   A box that sits to the right of the score table. On a narrow screen there
+   is no room beside the table, so it drops underneath on its own.
+   ====================================================================== */
+.section2:has(> .memories) {
+    display: flex;						/* Table and box side by side */
+    flex-wrap: wrap;					/* Box drops below when there is no room */
+    align-items: flex-start;			/* Box is only as tall as its text */
+    gap: 25px;							/* Space between table and box */
+}
+/* The score table is set very wide in the page, which would leave no room
+   beside it - this shrinks the percentage column to fit */
+.section2:has(> .memories) > table col:last-child {
+    width: auto !important;
+}
+.memories {
+    flex: 1 1 320px;					/* Fills the space left; 320px is its smallest width */
+    max-width: 500px;					/* Widest the box can be (not used on mobile) */
+    margin: 0 auto;						/* Centres the box in the space beside the table */
+    padding: 14px 20px 4px;				/* Space inside the box */
+    background-color: #1a1a1a;			/* Box background colour */
+    border: 1px solid #333;				/* Box border */
+    border-radius: 10px;				/* Rounded corners */
+}
+.memories h2 {
+    font-size: 16px;					/* Box heading size */
+}
+/* ======================================================================
    LIST STYLES
    ====================================================================== */
 .section ul {
@@ -997,6 +1025,10 @@ body.frame-body.zxsa-mobile-nav a.game {
     }
     .section2.intro + .section2 {
         margin-top: 60px;				/* Was 95px on desktop - keeps phones as they were */
+    }
+    .memories {
+        max-width: none;				/* Full width on mobile */
+        margin: 0 0 0 5px;				/* Lines it up with the text above */
     }
     .footer {
         margin-top: 40px;				/* Was 80px on desktop */
