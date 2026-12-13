@@ -27,10 +27,112 @@ let g_cursorKeys = null;
 let g_gamepadKeys = null;
 let g_gamepadStatus = { fire: false, left: false, right: false, up: false, down: false };
 
+// ----------------------------------------------------------------------------
+// RZX REPLAY SPEED FIX (ZXSA, 2026-12-13)
+// RAZE gives every frame of an RZX recording 20ms. Normally one RZX frame is
+// one 50Hz TV frame, so that is right. But some games re-enable interrupts so
+// quickly that the same interrupt pulse is taken twice in one TV frame, and
+// recordings made in SPIN log that as two frames: a normal one, then a tiny
+// one of a few instructions. Those replays (Alien 8, Knight Lore, Shadowfire,
+// the Full Throttle tracks and ~35 others) played at half speed.
+// Fix: when the replay is loaded, its frame list is read here and every tiny
+// frame is marked. After each normal frame, any tiny frames that follow it are
+// run straight away in the same 20ms tick, and their sound is dropped (it
+// would only repeat the frame before). Ordinary replays have no tiny frames,
+// so nothing changes for them. If the browser can't unpack the RZX
+// (no DecompressionStream), replays just play as they did before.
+const RZX_TINY_FRAME = 1000;   // fewer instructions than this = a doubled interrupt, not a TV frame
+let g_rzxTiny = null;          // Uint8Array, 1 = tiny frame, or null when there is nothing to fix
+let g_rzxFrame = 0;            // index of the next RZX frame RAZE will play
+let g_rzxScan = 0;             // bumped per game, so a slow scan of an old file is ignored
+let g_rzxLastSync = null;      // last re-sync from RAZE's percentage, for razeRzxInfo()
+
+async function scanRzxTinyFrames(data) {
+    try {
+        if (!(data instanceof Uint8Array) || data.length < 10 ||
+            data[0] != 0x52 || data[1] != 0x5A || data[2] != 0x58 || data[3] != 0x21) // "RZX!"
+            return null;
+        if (typeof DecompressionStream === 'undefined')
+            return null;
+        let dv = new DataView(data.buffer, data.byteOffset, data.byteLength);
+        let tiny = [];
+        let p = 10;
+        while (p + 5 <= data.length) {
+            let id = data[p], len = dv.getUint32(p + 1, true);
+            if (len < 5 || p + len > data.length)
+                break;
+            if (id == 0x80) { // input recording block
+                let count = dv.getUint32(p + 5, true);
+                let flags = dv.getUint32(p + 14, true);
+                let frames = data.subarray(p + 18, p + len);
+                if (flags & 2) {
+                    let stream = new Blob([frames]).stream().pipeThrough(new DecompressionStream('deflate'));
+                    frames = new Uint8Array(await new Response(stream).arrayBuffer());
+                }
+                let fv = new DataView(frames.buffer, frames.byteOffset, frames.byteLength);
+                let q = 0;
+                for (let i = 0; i < count && q + 4 <= frames.length; ++i) {
+                    let fetches = fv.getUint16(q, true);
+                    let inputs = fv.getUint16(q + 2, true);
+                    q += 4;
+                    if (inputs != 0xFFFF)
+                        q += inputs;
+                    tiny.push(fetches < RZX_TINY_FRAME ? 1 : 0);
+                }
+            }
+            p += len;
+        }
+        return tiny.includes(1) ? Uint8Array.from(tiny) : null;
+    } catch (e) {
+        console.log("RZX scan failed, replay will play at RAZE's normal pace", e);
+        return null;
+    }
+}
+
+// For checking from the browser console: razeRzxInfo()
+window.razeRzxInfo = () => ({
+    tinyFrames: g_rzxTiny ? g_rzxTiny.reduce((a, b) => a + b, 0) : 0,
+    totalFrames: g_rzxTiny ? g_rzxTiny.length : null,
+    frame: g_rzxFrame,
+    percent: g_rzxPercent,
+    lastSync: g_rzxLastSync,
+});
+
+// Runs one emulated frame, keeping count of where the RZX replay is
+function emulateFrame(turbo) {
+    wasm_bindgen.wasm_do_frame(g_game, turbo, putNewFrameInfo);
+}
+
+// After a normal frame: play any doubled-interrupt frames that follow it now
+function catchUpRzxFrames() {
+    if (!g_rzxTiny || g_rzxPercent === null)
+        return;
+    for (let n = 0; n < 4 && g_rzxFrame < g_rzxTiny.length && g_rzxTiny[g_rzxFrame]; ++n) {
+        emulateFrame(false);
+        wasm_bindgen.wasm_get_audio(g_game, () => {});
+    }
+}
+// ----------------------------------------------------------------------------
+
 // Options:
 // * snapshot: Uint8Array
 // * model: number
 function createGame(options = {}) {
+    // RZX speed fix: start counting from the first frame of the new game
+    g_rzxTiny = null;
+    g_rzxFrame = 0;
+    g_rzxLastSync = null;
+    let scan = ++g_rzxScan;
+    if (options.snapshot !== undefined) {
+        scanRzxTinyFrames(options.snapshot).then(tiny => {
+            if (scan == g_rzxScan) {
+                g_rzxTiny = tiny;
+                if (tiny)
+                    console.log("RZX: " + tiny.reduce((a, b) => a + b, 0) + " doubled-interrupt frames of " + tiny.length + " will be caught up");
+            }
+        });
+    }
+
     let builder = wasm_bindgen.wasm_builder_new();
 
     // fixed options
@@ -194,6 +296,18 @@ function putImageData(w, h, data) {
 }
 
 function putNewFrameInfo(rzx, tape_block) {
+    // RZX speed fix: one call here per emulated frame keeps the replay
+    // position. Turbo runs many frames per call but reports only once, so
+    // each time RAZE's own percentage ticks over, the position is re-synced
+    // from it (that makes turbo, or anything else, unable to throw it off).
+    if (rzx !== null && rzx !== undefined) {
+        g_rzxFrame++;
+        if (g_rzxTiny && g_rzxPercent !== null && rzx !== g_rzxPercent) {
+            let synced = Math.ceil(rzx * g_rzxTiny.length / 100);
+            g_rzxLastSync = { percent: rzx, counted: g_rzxFrame, synced };
+            g_rzxFrame = synced;
+        }
+    }
     onRZXRunning(rzx);
     onTapeBlock(tape_block);
 }
@@ -841,7 +955,7 @@ let g_frame_next = 0;
 function doFrame() {
     inputGamepad();
     if (g_turbo && !g_delayed_funcs) {
-        wasm_bindgen.wasm_do_frame(g_game, true, putNewFrameInfo);
+        emulateFrame(true);
         g_animationFrame ??= window.requestAnimationFrame(drawAnimationFrame);
     } else {
         let time = performance.now();
@@ -862,8 +976,9 @@ function doFrame() {
                 }
             }
 
-            wasm_bindgen.wasm_do_frame(g_game, false, putNewFrameInfo);
+            emulateFrame(false);
             wasm_bindgen.wasm_get_audio(g_game, putSoundData);
+            catchUpRzxFrames();
             g_animationFrame ??= window.requestAnimationFrame(drawAnimationFrame);
 
             run_delayed_funcs();
