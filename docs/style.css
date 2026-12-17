@@ -967,7 +967,8 @@ body.frame-body.zxsa-mobile-nav a.game {
    or not, untouched. */
     .page img[src*="wizards.gif"],
     .page img[src*="collected-works.jpg"],
-    .page img[src*="the-collected-works-map.jpg"],
+    .page img[src*="the-collected-works-map_small.jpg"],
+.page img[src*="the-collected-works-map.jpg"],
     .page img[src*="the-collected-works-ad.jpg"],
     .page img[src*="spec48.png"],
     .page img[src*="crash1.jpg"],
@@ -975,10 +976,14 @@ body.frame-body.zxsa-mobile-nav a.game {
     .page img[src*="crashteam.jpg"],
     .page img[src*="clive6.jpg"],
     .page img[src*="specplus2.png"],
-    .page img[src*="unclearhumour1.jpg"],
-    .page img[src*="unclearhumour2.jpg"],
-    .page img[src*="unclearhumour3.jpg"],
-    .page img[src*="unclearhumour4.jpg"] {
+    .page img[src*="unclearhumour1_small.jpg"],
+.page img[src*="unclearhumour1.jpg"],
+    .page img[src*="unclearhumour2_small.jpg"],
+.page img[src*="unclearhumour2.jpg"],
+    .page img[src*="unclearhumour3_small.jpg"],
+.page img[src*="unclearhumour3.jpg"],
+    .page img[src*="unclearhumour4_small.jpg"],
+.page img[src*="unclearhumour4.jpg"] {
         height: auto;
     }
 /* me.jpg's block centred, rather than left-floated as on desktop.

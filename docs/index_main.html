@@ -25,7 +25,7 @@
 <!-- Top Section (BOLD) -->
 <div class="section intro">
 
-    <p>2026 Web <span onclick="top.location.href='ref12.html'">1.5</span> Reboot Edition</p>
+    <p>2026 Web <span id="secret-link">1.5</span> Reboot Edition</p>
 	
     <p>Welcome to my 2026 reboot of the ZX Spectrum Archive — refreshed, updated and totally rebuilt from the ground up.</p>
 	
@@ -86,7 +86,7 @@
     <h2>An Introduction to the Spectrum</h2>
 
 	<div class="photo-block-right">
-		<a href="imageviewer.html#zxsa_files/images-main/clive11.jpg"><img src="zxsa_files/images-main/clive11.jpg" width="200" alt="clive11.jpg"></a>
+		<a href="imageviewer.html#zxsa_files/images-main/clive11.jpg"><img src="zxsa_files/images-main/clive11_small.jpg" width="200" alt="clive11.jpg"></a>
 		<div class="caption">
 			Sir Clive with his ZX81
 		</div>
@@ -172,6 +172,57 @@
 
 </div>
 
+<!-- Secret link: the "1.5" near the top only works while the S key is held down.
+     To use a different key, change the "s" on the SECRET_KEY line. -->
+<script>
+(function () {
+    var SECRET_KEY = "s";
+    var held = false;
+    var watched = [];
+
+    function isKey(e) { return (e.key || "").toLowerCase() === SECRET_KEY; }
+    function down(e) { if (isKey(e) && !e.ctrlKey && !e.altKey && !e.metaKey) held = true; }
+    function up(e) { if (isKey(e)) held = false; }
+
+    /* Key presses go to whichever frame was clicked last, so listen in all of them */
+    function watch(w) {
+        try {
+            var d = w.document;
+            if (watched.indexOf(d) !== -1) return;
+            d.addEventListener("keydown", down, true);
+            d.addEventListener("keyup", up, true);
+            watched.push(d);
+        } catch (e) { }
+    }
+    function watchAll() {
+        watch(window);
+        try {
+            watch(top);
+            for (var i = 0; i < top.frames.length; i++) watch(top.frames[i]);
+        } catch (e) { }
+    }
+
+    watchAll();
+    window.addEventListener("load", watchAll);
+    try { top.addEventListener("load", watchAll); } catch (e) { }
+
+    window.addEventListener("pagehide", function () {
+        watched.forEach(function (d) {
+            d.removeEventListener("keydown", down, true);
+            d.removeEventListener("keyup", up, true);
+        });
+        watched = [];
+        held = false;
+        try { top.removeEventListener("load", watchAll); } catch (e) { }
+    });
+    window.addEventListener("pageshow", watchAll);
+
+    document.getElementById("secret-link").addEventListener("click", function () {
+        watchAll();
+        if (held) { held = false; top.location.href = "ref12.html"; }
+    });
+})();
+</script>
 </body>
 
 </html>
