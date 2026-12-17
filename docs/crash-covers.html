@@ -16,11 +16,7 @@
 
 <!-- Header Images -->
 <img src="zxsa_files/images-main/rainbow.png" class="header-left">
-<img src="zxsa_files/images-main/crashlogo.png" class="header-right" id="crash-logo">
-<!-- In December the logo above swaps to the snowy Christmas version (12 = December) -->
-<script>
-if (new Date().getMonth() + 1 === 12) document.getElementById("crash-logo").src = "zxsa_files/images-main/crashlogo_snow.png";
-</script>
+<img src="zxsa_files/images-main/crashlogo.png" data-christmas="zxsa_files/images-main/crashlogo_snow.png" class="header-right">
 
 <!-- Main Heading (clears ONLY the left image) -->
 <h1>CRASH Covers</h1>
@@ -143,6 +139,7 @@ if (new Date().getMonth() + 1 === 12) document.getElementById("crash-logo").src 
 
 </div>
 
+<script src="christmas.js"></script>
 </body>
 
 </html>

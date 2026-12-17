@@ -1,18 +1,17 @@
 /* ======================================================================
-   FALLING SNOW - DECEMBER ONLY
-   Loaded only by the main wrapper pages (index, about, help, toy-box and
-   so on), the same ones that load mobile-frames.js. It lays a see-through
-   sheet over the whole window and draws the flakes on it. Clicks pass
-   straight through, so links and menus work as normal.
-
-   Nothing needs switching on or off: the date is read from the visitor's
-   own computer, and outside December this file does nothing at all.
-   Visitors who have turned animations off on their device see no snow.
+   CHRISTMAS
+   Everything festive on the site is controlled from this one file:
+   the falling snow, Miner Willy's Santa hat and the snowy CRASH logo.
    ====================================================================== */
 (function () {
 
-    /* ---------- SETTINGS - safe to change ---------- */
-    var SNOW_MONTH     = 12;    /* Month it snows in: 1 = January, 12 = December */
+    /* ---------- THE MAIN SWITCH ----------
+       "auto" = festive in December only (leave it on this)
+       "on"   = festive now, whatever the date (handy for testing)
+       "off"  = no Christmas at all                                    */
+    var CHRISTMAS = "auto";
+
+    /* ---------- SNOW SETTINGS - safe to change ---------- */
     var FLAKES_DESKTOP = 80;    /* Number of flakes on a computer screen */
     var FLAKES_MOBILE  = 35;    /* Number of flakes on a phone (900px wide or less) */
     var SMALLEST       = 2;     /* Smallest flake, in pixels across */
@@ -21,10 +20,43 @@
     var SWAY           = 20;    /* How far flakes drift from side to side */
     var BRIGHTNESS     = 0.75;  /* 0 is invisible, 1 is solid */
     var COLOUR         = "#ffffff";  /* Flake colour - white. #b0d0ff is a pale icy blue */
-    var SOFTNESS       = 1;  /* 0 is a crisp dot, 1 is very soft and hazy */
-    /* ----------------------------------------------- */
+    var SOFTNESS       = 1;     /* 0 is a crisp dot, 1 is very soft and hazy */
+    /* ---------------------------------------------------- */
 
-    if (new Date().getMonth() + 1 !== SNOW_MONTH) return;
+    var festive = CHRISTMAS === "on" ||
+                  (CHRISTMAS === "auto" && new Date().getMonth() === 11);   /* 11 = December, JavaScript counts from 0 */
+    if (!festive) return;
+
+    /* ==================================================================
+       PICTURES
+       Any image with a data-christmas="..." on it swaps to that picture.
+       If the festive picture needs showing at a different height, add
+       data-christmas-height="..." as well. For example:
+
+         <img src="willy1r.gif" height="44"
+              data-christmas="willy1r_santa.gif" data-christmas-height="50">
+
+       To make another picture festive, add those to its <img> and make
+       sure this file is loaded at the bottom of that page. No changes
+       are needed here.
+       ================================================================== */
+    var pictures = document.querySelectorAll("img[data-christmas]");
+    for (var p = 0; p < pictures.length; p++) {
+        var img = pictures[p];
+        img.src = img.getAttribute("data-christmas");
+        if (img.getAttribute("data-christmas-height")) {
+            img.setAttribute("height", img.getAttribute("data-christmas-height"));
+        }
+    }
+
+    /* ==================================================================
+       FALLING SNOW
+       Only on the main wrapper pages (the ones holding the frames), so
+       there is one sheet of snow over the whole window. Clicks pass
+       straight through it. Visitors who have turned animations off on
+       their device see no snow.
+       ================================================================== */
+    if (!document.querySelector("iframe.zxsa-bottom")) return;
 
     if (window.matchMedia &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
