@@ -54,7 +54,15 @@
 <!-- My Spectrum Story -->
 <div class="section">
 
-    <img src="zxsa_files/images-main/willy1r.gif" class="float-left" height="44" alt="willy1r.gif" title="The legends do tell, of a clearing well hidden...">
+    <img id="willy" src="zxsa_files/images-main/willy1r.gif" class="float-left" height="44" alt="willy1r.gif" title="The legends do tell, of a clearing well hidden...">
+<!-- In December Miner Willy puts a Santa hat on (12 = December). The hat makes the picture a bit taller, hence the height -->
+<script>
+if (new Date().getMonth() + 1 === 12) {
+    var willy = document.getElementById("willy");
+    willy.src = "zxsa_files/images-main/willy1r_santa.gif";
+    willy.height = 50;
+}
+</script>
 
     <h2>My Spectrum Story</h2>
 	
