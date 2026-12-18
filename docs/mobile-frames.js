@@ -205,7 +205,8 @@
             var spans = doc.getElementsByTagName("span");
             for (var i = 0; i < spans.length; i++) {
                 if (spans[i].style && spans[i].style.fontSize === "20px") {
-                    var text = (spans[i].textContent || "").replace(/^\s+|\s+$/g, "");
+                    /* data-button="..." on the heading gives the button its own name */
+                    var text = (spans[i].getAttribute("data-button") || spans[i].textContent || "").replace(/^\s+|\s+$/g, "");
                     if (text) return text;
                 }
             }
